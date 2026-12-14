@@ -840,6 +840,12 @@ const ZURICH_ANNUAL = {
   standard: { adultOrChild: 2580, extraChild: 730 },
 };
 
+const MSIG_ANNUAL = {
+  premium: { individual: 2563, family: 6407 },
+  standard: { individual: 2210, family: 5525 },
+  basic: { individual: 1216, family: 3039 },
+};
+
 const roundMoney = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 
 function countTripDays(departure, returnDate) {
@@ -902,8 +908,22 @@ function calculateQuote(input) {
   let addonPremium = 0;
   const lines = [];
 
-  if (coverageType === "annual") {
-    if (input.insurer === "msig") throw new Error("現有MSIG文件未提供全年旅遊保費");
+  if (coverageType === "annual" && input.insurer === "msig") {
+    if (input.region && input.region !== "global") throw new Error("MSIG 隨心遊（全年）只設全球保障");
+    if (seniors > 0) throw new Error("76歲或以上不符合 MSIG 隨心遊（全年）投保資格（年齡上限75歲）");
+    if (addons.length) throw new Error("其他自選保障只適用於單次旅遊計劃");
+    if (input.msigMode === "family" && adults !== 2) throw new Error("MSIG 家庭計劃須為合法夫婦（2位成人）及其18歲以下子女");
+    const annualRate = MSIG_ANNUAL[input.tier];
+    if (!annualRate) throw new Error("MSIG 隨心遊（全年）計劃不正確");
+    if (input.msigMode === "family") {
+      basePremium = annualRate.family;
+      lines.push({ label: "全年家庭計劃", amount: basePremium });
+    } else {
+      const travellers = adults + children;
+      basePremium = annualRate.individual * travellers;
+      lines.push({ label: `全年個人計劃 ${travellers}位`, amount: basePremium });
+    }
+  } else if (coverageType === "annual") {
     if (input.insurer !== "zurich") throw new Error("請選擇保險公司");
     if (input.tier === "basic") throw new Error("Zurich全年旅遊不設簡易計劃");
     if (seniors > 0) throw new Error("Zurich全年旅遊新投保年齡上限為75歲");
@@ -1098,6 +1118,56 @@ const planBenefits = {
   },
 };
 
+const msigAnnualBenefits = {
+  premium: [
+    ["醫療費用", "HK$2,000,000"], ["公共交通意外", "HK$2,000,000"],
+    ["業餘運動及休閒活動", "HK$500,000"], ["其他意外", "HK$1,000,000"],
+    ["兒童教育補助金", "HK$40,000"], ["取消旅程", "HK$60,000"],
+    ["縮短行程", "HK$60,000"], ["旅程延期", "HK$9,000"],
+    ["任何原因取消旅程", "HK$25,000（50%自負額）"], ["外遊警示（黑色）", "HK$60,000"],
+    ["行程延誤", "HK$3,000（每5小時$300）"], ["行程更改（交通／住宿）", "HK$13,000（每日$1,500）"],
+    ["航班改道", "HK$3,000（每5小時$300）"], ["航班超額預訂", "HK$1,200（每5小時$300）"],
+    ["錯過交通轉乘", "HK$3,000（每5小時$300）"], ["延誤60分鐘機場貴賓室", "包括（須預先登記）"],
+    ["行李及個人財物", "HK$25,000"], ["每件／每套物品", "HK$5,000"],
+    ["手提電話（1部）", "HK$3,000"], ["手提電腦／平板（1部）", "HK$6,000"],
+    ["行李延誤（逾6小時）", "HK$1,000"], ["現金／證件／額外住宿", "HK$3,000"],
+    ["個人責任", "HK$3,000,000"], ["租車自負額", "HK$20,000"],
+    ["歸還租賃車輛", "HK$2,500"], ["家居爆竊財物", "HK$30,000"],
+    ["綁架及人質", "HK$15,000"], ["緊急醫療運送", "無限"],
+  ],
+  standard: [
+    ["醫療費用", "HK$1,000,000"], ["公共交通意外", "HK$1,000,000"],
+    ["業餘運動及休閒活動", "HK$250,000"], ["其他意外", "HK$500,000"],
+    ["兒童教育補助金", "HK$20,000"], ["取消旅程", "HK$30,000"],
+    ["縮短行程", "HK$30,000"], ["旅程延期", "HK$4,500"],
+    ["任何原因取消旅程", "不適用"], ["外遊警示（黑色）", "HK$30,000"],
+    ["行程延誤", "HK$2,000（每5小時$250）"], ["行程更改（交通／住宿）", "HK$5,000（每日$1,000）"],
+    ["航班改道", "HK$2,000（每5小時$250）"], ["航班超額預訂", "不適用"],
+    ["錯過交通轉乘", "HK$2,000（每5小時$250）"], ["延誤60分鐘機場貴賓室", "包括（須預先登記）"],
+    ["行李及個人財物", "HK$15,000"], ["每件／每套物品", "HK$3,000"],
+    ["手提電話（1部）", "HK$1,000"], ["手提電腦／平板（1部）", "HK$2,000"],
+    ["行李延誤（逾6小時）", "HK$500"], ["現金／證件／額外住宿", "HK$2,500"],
+    ["個人責任", "HK$2,500,000"], ["租車自負額", "HK$10,000"],
+    ["歸還租賃車輛", "HK$1,500"], ["家居爆竊財物", "HK$10,000"],
+    ["綁架及人質", "HK$10,000"], ["緊急醫療運送", "無限"],
+  ],
+  basic: [
+    ["醫療費用", "HK$500,000"], ["公共交通意外", "不適用"],
+    ["業餘運動及休閒活動", "HK$125,000"], ["其他意外", "HK$250,000"],
+    ["兒童教育補助金", "不適用"], ["取消旅程", "HK$5,000"],
+    ["縮短行程", "HK$5,000"], ["旅程延期／任何原因取消", "不適用"],
+    ["外遊警示（黑色）", "HK$5,000"], ["行程延誤", "HK$500（每5小時$250）"],
+    ["行程更改（交通／住宿）", "HK$2,500（每日$1,000）"], ["航班改道", "HK$500（每5小時$250）"],
+    ["航班超額預訂", "不適用"], ["錯過交通轉乘", "HK$500（每5小時$250）"],
+    ["延誤60分鐘機場貴賓室", "包括（須預先登記）"], ["行李及個人財物", "HK$10,000"],
+    ["每件／每套物品", "HK$3,000"], ["手提電話／手提電腦／平板", "不適用"],
+    ["行李延誤（逾6小時）", "HK$250"], ["現金／證件／額外住宿", "HK$2,000"],
+    ["個人責任", "HK$500,000"], ["租車自負額", "HK$5,000"],
+    ["歸還租賃車輛", "HK$1,000"], ["家居爆竊／綁架及人質", "不適用"],
+    ["緊急醫療運送", "無限"],
+  ],
+};
+
 const form = $("#quoteForm");
 const tripDays = $("#tripDays");
 const comparisonDays = $("#comparisonDays");
@@ -1130,22 +1200,41 @@ function discountDetails() {
   return { choices, remainingRate, summary };
 }
 
+let savedMsigRegion = null;
+
 function updateProductControls() {
   const isAnnual = coverageType() === "annual";
   const msigInput = $('input[name="insurer"][value="msig"]');
   const basicInput = $('input[name="tier"][value="basic"]');
-  msigInput.disabled = isAnnual;
-  basicInput.disabled = isAnnual;
-  if (isAnnual && insurer() === "msig") $('input[name="insurer"][value="zurich"]').checked = true;
-  if (isAnnual && tier() === "basic") $('input[name="tier"][value="standard"]').checked = true;
-
+  msigInput.disabled = false;
   const isMsig = insurer() === "msig";
+  basicInput.disabled = isAnnual && !isMsig;
+  if (basicInput.disabled && tier() === "basic") $('input[name="tier"][value="standard"]').checked = true;
+
+  const asiaInput = $('input[name="region"][value="asia"]');
+  const globalInput = $('input[name="region"][value="global"]');
+  if (isAnnual && isMsig) {
+    if (!asiaInput.disabled) savedMsigRegion = selected("region") || "asia";
+    asiaInput.disabled = true;
+    globalInput.checked = true;
+  } else if (asiaInput.disabled) {
+    asiaInput.disabled = false;
+    if (savedMsigRegion) {
+      const restore = $(`input[name="region"][value="${savedMsigRegion}"]`);
+      if (restore) restore.checked = true;
+      savedMsigRegion = null;
+    }
+  }
+
   $("#singleTripOptions").hidden = isAnnual;
   tripDays.disabled = isAnnual;
   $("#annualOptions").hidden = !isAnnual;
   comparisonDays.disabled = !isAnnual;
   $("#annualNotice").hidden = !isAnnual;
-  $("#msigAvailability").textContent = isAnnual ? "全年暫無保費" : "";
+  $("#annualNotice").textContent = isAnnual && isMsig
+    ? "MSIG 隨心遊（全年）只設全球保障，全年無限次旅程，每次最長90日；年齡上限75歲。保費為小冊子金額，未計保監局徵費。"
+    : "Zurich全年旅遊保障全年無限次旅程，每次旅程最長90日；只設優越及綜合計劃，新投保年齡上限為75歲。即使由香港出發返內地1日並回港，亦可視為一次受保旅程，毋須逐次另買單次保單；受保資格及中國護照限制以保單條款為準。";
+  $("#msigAvailability").textContent = "";
   $("#msigOptions").hidden = !isMsig;
   $("#basicName").textContent = isMsig ? "計劃 C" : "簡易";
   $("#standardName").textContent = isMsig ? "計劃 B" : "綜合";
@@ -1172,10 +1261,12 @@ function updatePeopleControls() {
   const adults = Number($("#adults").value || 0);
   const isMsig = insurer() === "msig";
   const isAnnual = coverageType() === "annual";
-  $("#seniorRow").classList.toggle("is-disabled", isAnnual);
-  $("#seniors").disabled = isAnnual;
-  $$('[data-step="seniors"]').forEach((button) => button.disabled = isAnnual);
-  if (isAnnual) $("#seniors").value = 0;
+  const lockSeniors = isAnnual && !isMsig;
+  $("#seniorRow").classList.toggle("is-disabled", lockSeniors);
+  $("#seniors").disabled = lockSeniors;
+  $$('[data-step="seniors"]').forEach((button) => button.disabled = lockSeniors);
+  if (lockSeniors) $("#seniors").value = 0;
+  $("#seniorRow small").textContent = isAnnual && isMsig ? "76歲或以上（不符合資格）" : "76歲或以上";
   $("#childDetails").hidden = children === 0;
   $("#childCoverOption").hidden = isMsig || adults === 0;
   if (isMsig || adults === 0) $("#childFullCover").checked = false;
@@ -1191,7 +1282,7 @@ function inputData() {
   $("#discountSummary").textContent = discounts.summary;
   return {
     coverageType: type, insurer: insurer(), tier: tier(), days, comparisonDays: compareDays,
-    region: selected("region") || "asia",
+    region: type === "annual" && insurer() === "msig" ? "global" : (selected("region") || "asia"),
     msigMode: selected("msigMode") || "individual",
     adults: Number($("#adults").value || 0),
     children: Number($("#children").value || 0),
@@ -1206,10 +1297,11 @@ function inputData() {
 
 function warningsFor(data) {
   const warnings = [];
-  if (data.coverageType === "annual") warnings.push("Zurich全年旅遊保障全年無限次旅程，每次旅程最長90日；新投保年齡上限為75歲。 ");
+  if (data.coverageType === "annual" && data.insurer === "msig") warnings.push("MSIG 隨心遊（全年）只設全球保障，全年無限次旅程，每次最長90日；75歲以上不受保。保費為小冊子金額，未計保監局徵費。65歲以上的人身意外及醫療最高保障額為原額50%。");
+  else if (data.coverageType === "annual") warnings.push("Zurich全年旅遊保障全年無限次旅程，每次旅程最長90日；新投保年齡上限為75歲。 ");
   if (data.insurer === "zurich" && data.children > 0 && data.adults > 0 && !data.childFullCover) warnings.push("每位成人可免費攜同一位隨行兒童；免費隨行兒童只享成人保障額50%。");
   if (data.insurer === "zurich" && data.seniors > 0) warnings.push("Zurich長者指76歲或以上；本報價按長者保費欄計算。投保前請再核實個別承保資料。");
-  if (data.insurer === "msig" && data.seniors > 0) warnings.push("MSIG只接受85歲或以下人士；70歲以上的意外及醫療最高保障額為原額50%。");
+  if (data.insurer === "msig" && data.coverageType !== "annual" && data.seniors > 0) warnings.push("MSIG只接受85歲或以下人士；70歲以上的意外及醫療最高保障額為原額50%。");
   if (data.insurer === "msig" && data.children > 0 && Number($("#youngestAge").value) < 12) warnings.push("MSIG：12歲以下兒童須由最少一位成人陪同成行。");
   if (data.insurer === "msig" && data.msigMode === "family") warnings.push("MSIG家庭計劃只適用於合法夫婦及其18歲以下子女。家庭內兒童意外及醫療保障另設合計上限。");
   if (data.discount > 0) warnings.push("優惠按整體保費（包括已選附加保障）計算；正式優惠適用範圍請以投保系統為準。");
@@ -1217,12 +1309,16 @@ function warningsFor(data) {
 }
 
 function renderBenefits(data) {
-  const company = data.insurer === "zurich" ? "Zurich 易起行+" : "MSIG 隨心遊";
+  const annualMsig = data.insurer === "msig" && data.coverageType === "annual";
+  const company = data.insurer === "zurich" ? "Zurich 易起行+" : (annualMsig ? "MSIG 隨心遊（全年）" : "MSIG 隨心遊");
+  const table = annualMsig ? msigAnnualBenefits : planBenefits[data.insurer];
   $("#benefitPlanName").textContent = `${company} · ${tierNames[data.insurer][data.tier]}`;
-  $("#benefitRows").innerHTML = planBenefits[data.insurer][data.tier]
+  $("#benefitRows").innerHTML = table[data.tier]
     .map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`)
     .join("");
-  $("#benefitNote").textContent = data.insurer === "msig"
+  $("#benefitNote").textContent = annualMsig
+    ? "以上為每次受保旅程最高賠償額摘要（全年計劃，每次最長90日）。65歲以上人身意外及醫療最高賠償額為原額50%。緊急醫療運送不設上限，惟旅行前已存在的狀況相關保障上限為港幣50,000元（計劃C不適用）。家庭計劃未滿18歲受保人不適用手提電話保障。實際保障、分項限額及不承保事項以正式保單條款為準。"
+    : data.insurer === "msig"
     ? "以上為每位受保人最高賠償額摘要；家庭計劃內未滿18歲受保人不適用手提電話保障。實際保障、分項限額及不承保事項以正式保單條款為準。"
     : "以上為每名成人／長者最高賠償額摘要；免費隨行兒童一般享成人保障額50%。實際保障、分項限額及不承保事項以正式保單條款為準。";
   $("#benefitSummary").hidden = !$("#benefitToggle").checked;
@@ -1233,6 +1329,13 @@ function renderAnnualComparison(data, annualQuote) {
   const panel = $("#annualComparison");
   if (data.coverageType !== "annual") {
     panel.hidden = true;
+    return;
+  }
+
+  if (data.insurer === "msig" && data.tier === "basic" && data.comparisonDays > 30) {
+    $("#breakEvenTitle").textContent = "單次計劃C最長30日";
+    $("#comparisonRows").innerHTML = `<div><span>比較用旅程日數超過30日</span><strong>未能與單次計劃C比較</strong></div>`;
+    panel.hidden = false;
     return;
   }
 
@@ -1261,9 +1364,12 @@ function renderAnnualComparison(data, annualQuote) {
 }
 
 function renderQuote(data, quote) {
-  const company = data.insurer === "zurich" ? "Zurich 易起行+" : "MSIG 隨心遊";
+  const annualMsig = data.insurer === "msig" && data.coverageType === "annual";
+  const company = data.insurer === "zurich" ? "Zurich 易起行+" : (annualMsig ? "MSIG 隨心遊（全年）" : "MSIG 隨心遊");
   const region = data.insurer === "msig" ? ` · ${data.region === "asia" ? "亞洲" : "全球"}` : "";
-  const mode = data.coverageType === "annual" ? "全年旅遊（年供）" : data.insurer === "msig" ? (data.msigMode === "family" ? "家庭" : "個人逐位") : "單次旅遊";
+  const mode = data.coverageType === "annual"
+    ? (annualMsig ? (data.msigMode === "family" ? "全年旅遊（年供）· 家庭" : "全年旅遊（年供）· 個人逐位") : "全年旅遊（年供）")
+    : data.insurer === "msig" ? (data.msigMode === "family" ? "家庭" : "個人逐位") : "單次旅遊";
   const trip = data.coverageType === "annual" ? "全年旅遊 · 每次最長90日" : `${data.days}日`;
   $("#quoteFacts").innerHTML = `
     <div><dt>產品</dt><dd>${company}</dd></div>
