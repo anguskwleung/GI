@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>保險報價工作台｜旅遊・家居・家傭</title>
+    <title>保險報價工作台｜旅遊・家居・家傭・意外・儲蓄</title>
     <style>
 :root {
   --blue: #2167ae;
@@ -552,12 +552,12 @@ body.capture-mode .result-panel { position: static; }
     <header class="masthead">
       <div class="masthead__content">
         <h1>保險報價工作台</h1>
-        <p>旅遊 · 家居 · 家傭保障，一站報價及客戶訊息</p>
+        <p>旅遊 · 家居 · 家傭 · 意外 · 儲蓄，一站報價及客戶訊息</p>
       </div>
       <button class="icon-button" id="resetButton" type="button" title="重設全部資料" aria-label="重設全部資料">↻</button>
     </header>
 
-    <nav class="product-nav" aria-label="保險類別"><button type="button" data-product="travel" aria-pressed="true">旅遊保險 <small>Zurich · MSIG</small></button><button type="button" data-product="home" aria-pressed="false">家居保險 <small>Zurich 自選家居</small></button><button type="button" data-product="helper" aria-pressed="false">家傭保險 <small>Zurich 傭易保</small></button></nav><main class="workspace" id="travelWorkspace">
+    <nav class="product-nav" aria-label="保險類別"><button type="button" data-product="travel" aria-pressed="true">旅遊保險 <small>Zurich · MSIG</small></button><button type="button" data-product="home" aria-pressed="false">家居保險 <small>Zurich 自選家居</small></button><button type="button" data-product="helper" aria-pressed="false">家傭保險 <small>Zurich 傭易保</small></button><button type="button" data-product="accident" aria-pressed="false">意外保險 <small>Zurich 隨心保</small></button><button type="button" data-product="savings" aria-pressed="false">儲蓄計劃 <small>密碼保護</small></button></nav><main class="workspace" id="travelWorkspace">
       <form id="quoteForm" class="quote-form" novalidate>
         <section class="form-section" aria-labelledby="tripHeading">
           <div class="section-heading">
@@ -1492,5 +1492,7 @@ calculateAndRender();
 })();
 
     </script>
-  <script src="workspace.js"></script></body>
+  <script src="workspace.js"></script>
+  <script src="accident.js"></script>
+  <script src="savings-gate.js"></script></body>
 </html>

@@ -76,6 +76,28 @@
       "✅ 確認投保：資料清單",
       "✅ 確認投保：資料清單\n\n👋 確認安排家傭保後，需按正式投保表提供：\n👤 僱主英文姓名、中文姓名、出生日期、所需身份證／護照資料、電話及電郵\n🏠 通訊地址及家傭工作地址（須與僱傭合約地址一致）\n🪪 每位家傭英文姓名、出生日期、國籍及所需身份證／護照資料\n📅 計劃、保障年期、附加保障及生效日期\n📝 曾被拒保及非家務職責等申報，並按承保要求提供合約／其他文件\n\n🔒 申請人須為合法僱主。敏感文件請用指定安全渠道提供；付款另用正式渠道，請唔好傳信用卡號碼或驗證碼。"
     ]
+  ],
+  "accident": [
+    [
+      "🛡️ 隨心保係咩？",
+      "🛡️ 隨心保係咩？\n\n👋 你好！蘇黎世「隨心保」係一份個人意外保險，保障意外死亡、永久傷殘、住院醫療同每日住院現金。\n\n🌍 保障屬全球性，業餘運動（例如冬季運動、潛水、攀石、騎馬）一般包括在內，但職業運動同條款列明的除外事項不受保。\n\n📌 實際保障、限額及不保事項以正式保單為準。"
+    ],
+    [
+      "👨‍👩‍👧 幼青、成人、長者點分？",
+      "👨‍👩‍👧 幼青、成人、長者點分？\n\n🧒 幼青（15天至23歲）同長者（71至80歲）揀計劃 A 或 B，保費係固定年費。長者再按職業係第1–2類定第3–5類。\n\n🧑‍💼 成人（18至70歲）按職業類別第1至5類，自選意外死亡／傷殘保額、住院費用，以及可選每週入息。\n\n⚠️ 每類職業有最高可選保額，超過上限的選項唔可以報。"
+    ],
+    [
+      "💰 家庭折扣同續保優惠",
+      "💰 家庭折扣同續保優惠\n\n👨‍👩‍👧‍👦 同一保單人數：1位無家庭折扣、2位9折、3至5位85折、6位或以上8折。\n\n🎁 首年可以再疊首年優惠（例如九折、85折或八折），第二年起先計無索償折扣（0／5／10／15%）。\n\n📌 折扣係按小冊子試算，最終收費、徵費同核保以蘇黎世批核為準。"
+    ],
+    [
+      "📋 報價前：請客人提供資料",
+      "📋 報價前：請客人提供資料\n\n👋 你好！幫你報隨心保，麻煩提供：\n👤 每位受保人稱呼、年齡（幼青／成人／長者）\n💼 職業同工作內容（用來定職業類別）\n🛡️ 成人想要的死亡／傷殘保額、住院費用，以及要不要每週入息\n👨‍👩‍👧‍👦 會不會一家多人一齊保\n🎁 有沒有首年優惠，以及想按幾多無索償折扣去睇第二年\n\n💡 先提供以上資料就可以初步報價，唔使傳證件副本。"
+    ],
+    [
+      "✅ 確認投保：資料清單",
+      "✅ 確認投保：資料清單\n\n📋 如確認安排隨心保，請核對每位受保人計劃、職業類別、保額同生效日期。\n\n👤 投保人及受保人姓名、出生日期、聯絡資料、所需證件資料同職業申報，會按正式投保表透過安全渠道收集。\n\n🔒 請唔好喺一般訊息傳信用卡資料或驗證碼。此報價僅供參考，以蘇黎世正式核保為準。"
+    ]
   ]
 };
   const field = (id,label,control) => `<label class="field" for="${id}">${label}${control}</label>`;
@@ -147,7 +169,10 @@
   $('#captureToolbar').before(messages);
   const messageDrafts = {};
   function renderMessages() {
-    $('#messagesTitle').textContent=`${{travel:'旅遊保',home:'家居保',helper:'家傭保'}[active]}｜客戶 WhatsApp 訊息`;
+    const names={travel:'旅遊保',home:'家居保',helper:'家傭保',accident:'意外保',savings:'儲蓄計劃'};
+    if(active==='savings'){$('#messages').hidden=true;$('#copyStatus').textContent='';return;}
+    $('#messages').hidden=false;
+    $('#messagesTitle').textContent=`${names[active]||''}｜客戶 WhatsApp 訊息`;
     $('#messageGrid').replaceChildren();
     templates[active].forEach(([title,text],i) => {
       const card=document.createElement('article'); card.className='message-card';
@@ -233,7 +258,7 @@
   document.querySelectorAll('[data-product]').forEach(button=>button.addEventListener('click',()=>{
     active=button.dataset.product;
     document.querySelectorAll('[data-product]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    for(const key of ['travel','home','helper'])$(`#${key}Workspace`).hidden=active!==key;
+    for(const key of ['travel','home','helper','accident','savings']){const el=$(`#${key}Workspace`);if(el)el.hidden=active!==key;}
     $('#resetButton').hidden=active!=='travel';renderMessages();
   }));
   document.querySelectorAll('[data-copy-quote]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.copyQuote;renderQuote(key);if(savedQuotes[key])copyText(savedQuotes[key],b);else $(`#${key}Error`).scrollIntoView({block:'center'});}));

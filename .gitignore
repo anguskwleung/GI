@@ -1,0 +1,5 @@
+# Plaintext savings calculator. Regenerate the blob from a copy that stays outside this repo.
+/savings-src/
+/savings-module.js
+*.savings-plain.js
+__pycache__/
