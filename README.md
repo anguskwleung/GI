@@ -2,6 +2,16 @@
 
 靜態網頁，保留上載版本的 Zurich／MSIG 旅遊保功能，新增 Zurich 家居／家傭文件參考報價、截圖模式，以及每類五段可編輯、可複製的 WhatsApp 範本。
 
+## 意外及儲蓄
+
+意外分頁係蘇黎世「隨心保」個人意外報價，費率沿用小冊子，可以加多位受保人。儲蓄分頁有三個試算，費率同計算程式只以加密檔 `data/savings.enc.json` 存放。瀏覽器要輸入密碼，用 Web Crypto 的 PBKDF2 同 AES-GCM 解密之後先顯示；密碼錯會失敗。密碼同明文來源都唔可以放進這個公開庫。
+
+重新產生加密檔時，明文模組要放在這個 git 庫以外（或已被 gitignore 而且未被追蹤）。密碼只經環境變數傳入：
+
+`SAVINGS_PASSWORD='…' node scripts/encrypt-savings.mjs --source /path/outside/the/repo/savings-module.js`
+
+短密碼仍然可以被人下載加密檔之後離線試。加密只係障礙，不是正式的存取控制。
+
 ## 使用
 
 在 `/workspace/GI` 執行 `python3 -m http.server 8000 --bind 127.0.0.1`。亦可直接開啟 `index.html`，須保留旁邊的 JS、CSS 及 documents 目錄。毋須安裝依賴、設定金鑰或後端服務。
